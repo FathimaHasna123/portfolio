@@ -1,11 +1,16 @@
 import { useState } from "react";
 
 const EMAIL = "fathimahasnaparamal@gmail.com";
-const GITHUB_URL = "https://github.com/FathimaHasna123";
+const GITHUB_URL = "https://github.com/Fathimahasna123";
 const LINKEDIN_URL = "https://www.linkedin.com/in/fathima-hasna-337111362/";
+const WEB3FORMS_KEY = "3e431714-97ac-4481-9a18-84e708444f2c";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
+  const [name, setName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState("idle");
 
   function handleCopy() {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -19,6 +24,37 @@ export default function Contact() {
     }
   }
 
+async function handleSubmit(event) {
+    event.preventDefault();
+    setStatus("sending");
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: "Portfolio Inquiry from " + name,
+          from_name: name,
+          email: senderEmail,
+          message: message,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setStatus("sent");
+        setName("");
+        setSenderEmail("");
+        setMessage("");
+      } else {
+        setStatus("error");
+      }
+    } catch (err) {
+      setStatus("error");
+    }
+  }
   return (
     <section id="contact" className="border-t border-white/10 py-20 sm:py-28">
       <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
@@ -26,7 +62,7 @@ export default function Contact() {
           Contact
         </p>
 
-        <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+        <h2 className="mt-4 text-3xl font-bold tracking-tight text-white md:text-5xl">
           Let&apos;s build something practical.
         </h2>
 
@@ -96,6 +132,77 @@ export default function Contact() {
             </svg>
           </a>
         </div>
+
+        {/* Direct Mail Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="mx-auto mt-10 max-w-2xl rounded-2xl border border-white/10 bg-surface p-6 text-left sm:p-8"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-white/80">
+                Your Name
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Recruiter / Client name"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-bg-dark px-4 py-2.5 text-sm text-white placeholder:text-text-muted/60 focus:border-accent focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-white/80">
+                Your Email
+              </label>
+              <input
+                type="email"
+                required
+                value={senderEmail}
+                onChange={(e) => setSenderEmail(e.target.value)}
+                placeholder="name@company.com"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-bg-dark px-4 py-2.5 text-sm text-white placeholder:text-text-muted/60 focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <label className="block text-xs font-medium text-white/80">
+              Message
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Share job details, project scope, or a quick note..."
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-bg-dark px-4 py-2.5 text-sm text-white placeholder:text-text-muted/60 focus:border-accent focus:outline-none"
+            />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="rounded-xl bg-accent px-6 py-2.5 text-sm font-semibold text-bg-dark transition hover:opacity-90 disabled:opacity-60"
+            >
+              {status === "sending" ? "Sending..." : "Send Message"}
+            </button>
+
+            {status === "sent" && (
+              <span className="text-xs text-accent">
+                Message sent! Thank you for reaching out.
+              </span>
+            )}
+            {status === "error" && (
+              <span className="text-xs text-red-400">
+                Could not send right now. Please check your key or use email.
+              </span>
+            )}
+          </div>
+        </form>
 
         {/* Bottom Note */}
         <div className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs text-text-muted sm:flex-row">
